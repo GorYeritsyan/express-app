@@ -15,24 +15,29 @@ app.get("/", (req, res) => {
 
 // GET All users
 app.get("/api/users", async (req, res) => {
-  const { name, age } = req.query;
+  const { name, age, sort } = req.query;
   const users = await readFileAsync("db", "users.json").then((users) =>
     JSON.parse(users)
   );
   let filteredUsers = [...users];
 
-  if (name && age) {
-    filteredUsers = users.filter(
-      (user) =>
-        user.name.toLowerCase().includes(name.toLowerCase()) &&
-        user.age === +age
-    );
-  } else if (name) {
-    filteredUsers = users.filter((user) =>
+  // filter by name
+  if (name) {
+    filteredUsers = filteredUsers.filter((user) =>
       user.name.toLowerCase().includes(name.toLowerCase())
     );
-  } else if (age) {
-    filteredUsers = users.filter((user) => user.age === +age);
+  }
+
+  // filter by age
+  if (age) {
+    filteredUsers = filteredUsers.filter((user) => user.age === +age);
+  }
+
+  // sort by ascending or descending
+  if (sort && sort === "asc") {
+    filteredUsers = filteredUsers.toSorted((a, b) => a.age - b.age);
+  } else if (sort && sort === "desc") {
+    filteredUsers = filteredUsers.toSorted((a, b) => b.age - a.age);
   }
 
   res.status(200);
