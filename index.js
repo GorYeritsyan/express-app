@@ -15,10 +15,13 @@ app.get("/", (req, res) => {
 
 // GET All users
 app.get("/api/users", async (req, res) => {
-  const { name, age, sort } = req.query;
+  const { name, age, sort, page = 1, limit = 10 } = req.query;
+
+  // All users from db
   const users = await readFileAsync("db", "users.json").then((users) =>
     JSON.parse(users)
   );
+
   let filteredUsers = [...users];
 
   // filter by name
@@ -40,12 +43,26 @@ app.get("/api/users", async (req, res) => {
     filteredUsers = filteredUsers.toSorted((a, b) => b.age - a.age);
   }
 
+  // total pages
+  const totalPages = Math.ceil(filteredUsers.length / +limit);
+
+  // pagination logic
+  filteredUsers = filteredUsers.slice((+page - 1) * +limit, +page * +limit);
+
+  // Users with Pagination Response object
+  const responseData = {
+    page: +page,
+    limit: +limit,
+    total_pages: totalPages,
+    data: filteredUsers,
+  };
+
   res.status(200);
   res.set({
     "content-type": "application/json",
   });
 
-  res.json(filteredUsers);
+  res.json(responseData);
 });
 
 // GET One user by id
